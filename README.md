@@ -83,7 +83,7 @@ open `/login` and register the first user. Then set up MCP in three steps:
 
 ```sh
 make install-mcp
-# installed /Users/you/bin/my-app-mcp
+# installed /Users/you/.local/bin/my-app-mcp
 
 APP_EMAIL=you@example.com make mcp-token
 # prompts for your password, then writes ~/.config/my-app.json
@@ -94,12 +94,12 @@ make mcp-config
 
 Here and below, `my-app` stands for `<app>`: the last element of the Go module
 path, with a `/vN` suffix dropped. The unrenamed template uses
-`go-home-template`. `make install-mcp` writes `~/bin/<app>-mcp`, and
-`make mcp-token` writes the matching app connection config. If `~/bin` is not
-on `PATH`, use the absolute path or add it for the current shell:
+`go-home-template`. `make install-mcp` writes `~/.local/bin/<app>-mcp`, and
+`make mcp-token` writes the matching app connection config. If `~/.local/bin`
+is not on `PATH`, use the absolute path or add it for the current shell:
 
 ```sh
-export PATH="$HOME/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 Put that export in your shell profile if you want it on future shells too.
@@ -137,10 +137,13 @@ my-app-mcp list
 ```
 
 No arguments (or `serve`) starts the stdio MCP transport for a desktop client.
-`make mcp-config` prints the `mcpServers` block with the binary's absolute path
-because `~` is not expanded when a client executes a command. It does not write
-the client config: Claude Desktop, Copilot CLI, Cursor, and other clients keep
-that file in different places, and it may already contain other servers.
+`make mcp-config` prints the `mcpServers` block using the bare binary name
+(`<app>-mcp`) so the config stays portable across machines when `~/.local/bin`
+is on `PATH`. If a GUI client does not inherit `~/.local/bin` on `PATH`, replace
+`"command"` with the binary's absolute path (for example,
+`"/Users/you/.local/bin/my-app-mcp"`). It does not write the client config:
+Claude Desktop, Copilot CLI, Cursor, and other clients keep that file in
+different places, and it may already contain other servers.
 `list` and `call` verify the token with `GET /api/auth/me`, so a missing,
 garbage, or revoked token fails clearly.
 Stdio startup loads the config but waits for a tool call before contacting the
